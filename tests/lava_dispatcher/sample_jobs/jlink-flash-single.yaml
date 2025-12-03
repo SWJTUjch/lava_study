@@ -1,0 +1,34 @@
+# jlink flash
+device_type: frdm-kw36zj
+job_name: health-check
+
+timeouts:
+  job:
+    minutes: 10
+  action:
+    minutes: 3
+
+priority: medium
+visibility: public
+
+actions:
+- deploy:
+    to : tmpfs
+    images :
+      boot :
+          url: https://myserver.com/binaries/frdm-kw36-shell.bin
+
+- boot:
+    method: jlink
+    timeout:
+      minutes: 10
+
+- test:
+    monitors:
+    - name: tests
+      start: Running test suite common_test
+      end: PROJECT EXECUTION SUCCESSFUL
+      pattern: '(?P<result>(PASS|FAIL)) - (?P<test_case_id>.*)\.'
+      fixupdict:
+        PASS: pass
+        FAIL: fail
